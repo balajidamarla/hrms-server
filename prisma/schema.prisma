@@ -1,0 +1,84 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// model User {
+//   id        Int      @id @default(autoincrement())
+//   name      String
+//   email     String   @unique
+//   password  String
+//   role      String   // e.g. "admin", "hr", "employee"
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+// }
+model User {
+  id       Int    @id @default(autoincrement())
+  fullName String
+  email    String @unique
+  password String
+  role     String // "admin" or "employee"s
+}
+
+model Employee {
+  id            Int      @id @default(autoincrement())
+  fullName      String
+  dob           DateTime
+  gender        String
+  maritalStatus String
+  nationality   String
+  photoUrl      String?
+
+  phone    String
+  email    String @unique
+  password String
+  role     String
+  address  String
+
+  // Employment Details
+  employeeCode   String   @unique
+  designation    String
+  dateOfJoining  DateTime
+  manager        String?
+  employmentType String
+  workLocation   String
+
+  // Professional
+  skills         String?
+  qualifications String?
+  experience     String?
+  certifications String?
+
+  // Relations
+  attendance   Attendance[]
+  leaveRecords Leave[]
+}
+
+model Attendance {
+  id         Int      @id @default(autoincrement())
+  date       DateTime
+  status     String // Present / Absent / Late
+  employeeId Int
+  employee   Employee @relation(fields: [employeeId], references: [id])
+}
+
+model Leave {
+  id         Int      @id @default(autoincrement())
+  type       String // Sick / Casual / Earned
+  startDate  DateTime
+  endDate    DateTime
+  status     String // Approved / Pending / Rejected
+  employeeId Int
+  employee   Employee @relation(fields: [employeeId], references: [id])
+}
